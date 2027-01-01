@@ -1,0 +1,10 @@
+__pycache__/
+*.so
+bench/data/
+demo/*.json
+demo/*.npy
+demo/*.bin
+*.gz
+!docs/data/**/*.gz
+ablation/
+bench/indexes/

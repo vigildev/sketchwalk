@@ -1,0 +1,20 @@
+--- a/sketchwalk/engine.hpp
++++ b/sketchwalk/engine.hpp
+@@ -56,6 +56,7 @@
+   float scale = 1; bool lossless = false; float err = 0;     // 8-bit codes: step, exactness, typical error
+   vector<float> off, mean, M;      // code offset, data mean, H x d projection
+   Buf<int8_t> Mq; vector<float> Ms, Mc; vector<int32_t> Msum;                     // the same projection in 8 bits
++  bool noFix = getenv("DROP") != nullptr;
+   float hs = 1;                    // head step
+   Buf<uint8_t> blk;                // node blocks: [norm, code sum, finer norm, step, ...64B][8-bit code][groups of 32: ids, a, b, sketches]
+   Buf<int8_t> fine;                // next 8 bits of every value, read only for ties at the very end
+@@ -141,7 +142,8 @@
+       for (int g = 0; g < G; g++) { uint8_t z = t[g * 2] | t[g * 2 + 1] << 2; s[g * 16] = (s[g * 16] & (0xF0 >> sh)) | (z << sh); } }
+     // <q-u, v-u> is estimated by <head(q)-head(u), levels> * |v-u|^2 / <head(v-u), levels>
+     float f1 = bits == 1 ? float(l1) : .45f * l1 + 1.05f * l1b, f2 = bits == 1 ? float(cs) : .45f * cs + 1.05f * csb;
+-    float be = f1 > 0 ? full / (f1 * hs) : 0; a[i] = full + 2 * be * f2 * hs; b[i] = -2 * be;
++    float hl = full; if (noFix) { int z = 0; for (int k = 0; k < H_; k++) { int r = X[k] - C[k]; z += r * r; } hl = z * hs * hs; }
++    float be = f1 > 0 ? hl / (f1 * hs) : 0; a[i] = full + 2 * be * f2 * hs; b[i] = -2 * be;
+   }
+   void set_slot(uint32_t u, int j, uint32_t v, float l) {
+     uint8_t* p = group(u, j / 32); link(u, j) = v; len.p[size_t(u) * R + j] = l;

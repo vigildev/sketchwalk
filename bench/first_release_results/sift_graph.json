@@ -1,0 +1,53 @@
+{
+ "build|sketchwalk2": 95.4,
+ "build|symphonyqg32": 62.2,
+ "build|symphonyqg8": 64.7,
+ "0.95|sketchwalk2": {
+  "setting": 0.07911083174681831,
+  "recall": 0.9519,
+  "qps": 66020,
+  "lo": 65244,
+  "hi": 66794,
+  "ours_over_it": 1.0
+ },
+ "0.95|symphonyqg32": {
+  "setting": 64,
+  "recall": 0.9511,
+  "qps": 35234,
+  "lo": 34724,
+  "hi": 36649,
+  "ours_over_it": 1.86
+ },
+ "0.95|symphonyqg8": {
+  "setting": 68,
+  "recall": 0.9507,
+  "qps": 32774,
+  "lo": 31958,
+  "hi": 33225,
+  "ours_over_it": 2.02
+ },
+ "0.99|sketchwalk2": {
+  "setting": 0.14461769531353091,
+  "recall": 0.9917,
+  "qps": 37597,
+  "lo": 37341,
+  "hi": 37803,
+  "ours_over_it": 1.0
+ },
+ "0.99|symphonyqg32": {
+  "setting": 137,
+  "recall": 0.9884,
+  "qps": 18283,
+  "lo": 18236,
+  "hi": 18390,
+  "ours_over_it": 2.05
+ },
+ "0.99|symphonyqg8": {
+  "setting": 293,
+  "recall": 0.9881,
+  "qps": 9256,
+  "lo": 9166,
+  "hi": 9285,
+  "ours_over_it": 4.06
+ }
+}

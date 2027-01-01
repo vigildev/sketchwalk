@@ -1,0 +1,18 @@
+# index build times, four threads, one sitting, 1 January 2027 (seconds; md5 is of the saved index)
+# before = the 11:56 builder, after = three searches in flight while building
+sift 1000000 before build 87.9s 04b8bef62935eb4ddf665fb3e464237d
+sift 1000000 after build 73.3s 04b8bef62935eb4ddf665fb3e464237d
+sift 1000000 after build 76.5s 04b8bef62935eb4ddf665fb3e464237d
+sift 1000000 before build 88.0s 04b8bef62935eb4ddf665fb3e464237d
+same index
+oai 10000000 before build 44.9s 56db26d21acc485e33785b9d9364446d
+oai 10000000 after build 39.2s 56db26d21acc485e33785b9d9364446d
+oai 10000000 after build 38.6s 56db26d21acc485e33785b9d9364446d
+oai 10000000 before build 43.3s 56db26d21acc485e33785b9d9364446d
+same index
+sift 1000000 after build 78.6s 04b8bef62935eb4ddf665fb3e464237d
+same index
+oai 10000000 after build 40.1s 56db26d21acc485e33785b9d9364446d
+same index
+sift symphonyqg build 79.8s
+oai symphonyqg build 63.1s

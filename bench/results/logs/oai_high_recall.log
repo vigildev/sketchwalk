@@ -1,0 +1,9 @@
+oai 0.995 sw               set=0.44470646824253285 rec=0.9958 (lo 0.9948) qps@T=    4554 [4229-4601] ref_faster=1.00 [1.00-1.00]
+oai 0.995 sq8_r64_e200     set=1007 rec=0.9952 (lo 0.9947) qps@T=     878 [870-892] ref_faster=5.11 [4.82-5.29]
+oai 0.995 pag_1000_32_128  set=124 rec=0.9963 (lo 0.9950) qps@T=    4034 [3453-4059] ref_faster=1.14 [1.12-1.22]
+oai 0.998 sq8_r64_e200 cannot reach
+oai 0.998 sw               set=1.1407451126308676 rec=0.9982 (lo 0.9978) qps@T=     989 [889-998] ref_faster=1.00 [1.00-1.00]
+oai 0.998 pag_1000_32_128  set=216 rec=0.9983 (lo 0.9980) qps@T=    2350 [2336-2440] ref_faster=0.41 [0.38-0.42]
+oai 0.999 sw cannot reach
+oai 0.999 sq8_r64_e200 cannot reach
+oai 0.999 pag_1000_32_128  set=329 rec=0.9992 (lo 0.9989) qps@T=    1510 [1505-1516] ref_faster=1.00 [1.00-1.00]

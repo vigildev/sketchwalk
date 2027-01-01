@@ -1,0 +1,95 @@
+{
+ "build|sketchwalk2": 46.4,
+ "0.95|sketchwalk2": {
+  "setting": 0.039703058810594015,
+  "recall": 0.9504,
+  "qps": 30192,
+  "lo": 29873,
+  "hi": 31580,
+  "ours_over_it": 1.0
+ },
+ "0.95|faiss_ivfpq_fastscan": {
+  "setting": [
+   5,
+   54
+  ],
+  "recall": 0.9483,
+  "qps": 6911,
+  "lo": 6767,
+  "hi": 6927,
+  "ours_over_it": 4.42
+ },
+ "0.95|faiss_hnsw_rabitq": {
+  "setting": [
+   3,
+   32
+  ],
+  "recall": 0.9497,
+  "qps": 5335,
+  "lo": 5046,
+  "hi": 5718,
+  "ours_over_it": 5.69
+ },
+ "0.95|faiss_hnsw": {
+  "setting": 21,
+  "recall": 0.9492,
+  "qps": 2173,
+  "lo": 2076,
+  "hi": 2217,
+  "ours_over_it": 13.76
+ },
+ "0.95|hnswlib": {
+  "setting": 36,
+  "recall": 0.9525,
+  "qps": 1905,
+  "lo": 1794,
+  "hi": 2019,
+  "ours_over_it": 15.99
+ },
+ "0.99|sketchwalk2": {
+  "setting": 0.18728410934418666,
+  "recall": 0.9904,
+  "qps": 8272,
+  "lo": 7504,
+  "hi": 8618,
+  "ours_over_it": 1.0
+ },
+ "0.99|faiss_ivfpq_fastscan": {
+  "setting": [
+   15,
+   136
+  ],
+  "recall": 0.9893,
+  "qps": 2969,
+  "lo": 2228,
+  "hi": 3079,
+  "ours_over_it": 2.77
+ },
+ "0.99|faiss_hnsw_rabitq": {
+  "setting": [
+   6,
+   145
+  ],
+  "recall": 0.9883,
+  "qps": 1612,
+  "lo": 1510,
+  "hi": 1658,
+  "ours_over_it": 5.12
+ },
+ "0.99|faiss_hnsw": {
+  "setting": 76,
+  "recall": 0.9886,
+  "qps": 761,
+  "lo": 614,
+  "hi": 847,
+  "ours_over_it": 10.33
+ },
+ "0.99|hnswlib": {
+  "setting": 137,
+  "recall": 0.9881,
+  "qps": 575,
+  "lo": 529,
+  "hi": 652,
+  "ours_over_it": 13.31
+ }
+}

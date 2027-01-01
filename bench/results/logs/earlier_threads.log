@@ -1,0 +1,6 @@
+oai threads 1 [40221 18188] ratio 2.33
+oai threads 2 [81835 36006] ratio 2.27
+oai threads 4 [152854  71311] ratio 2.16
+sift threads 1 [81322 32571] ratio 2.5
+sift threads 2 [158364  64793] ratio 2.46
+sift threads 4 [300849 131714] ratio 2.29

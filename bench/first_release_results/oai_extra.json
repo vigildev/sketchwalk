@@ -1,0 +1,26 @@
+{
+ "0.95": {
+  "ours_us": 31.8,
+  "symphonyqg_us": 53.4,
+  "ours_p99": 102.4,
+  "symphonyqg_p99": 109.2,
+  "ours_1_threads": 35653,
+  "ours_2_threads": 63951,
+  "ours_4_threads": 131545,
+  "symphonyqg_1_threads": 17984,
+  "symphonyqg_2_threads": 35627,
+  "symphonyqg_4_threads": 67018
+ },
+ "0.99": {
+  "ours_us": 144.1,
+  "symphonyqg_us": 266.7,
+  "ours_p99": 411.5,
+  "symphonyqg_p99": 552.9,
+  "ours_1_threads": 9624,
+  "ours_2_threads": 18714,
+  "ours_4_threads": 36310,
+  "symphonyqg_1_threads": 4234,
+  "symphonyqg_2_threads": 8565,
+  "symphonyqg_4_threads": 16650
+ }
+}

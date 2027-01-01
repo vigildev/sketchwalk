@@ -1,0 +1,22 @@
+--- a/src/utils/cpu_features.cpp	2027-01-01 02:38:06.622556635 +0000
++++ b/src/utils/cpu_features.cpp	2027-01-01 11:16:22.671502226 +0000
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #include "rabitqlib/utils/cpu_features.hpp"
+ 
+ #include <cstdint>
+@@ -148,7 +149,13 @@
+ }  // namespace detail
+ 
+ const Features& features() {
+-    static const Features kDetected = detect_features();
++    static const Features kDetected = [] {
++        Features f = detect_features();
++        if (std::getenv("RABITQ_NO_AVX512") != nullptr) {   // local test switch: behave like a chip without AVX-512
++            f.avx512f = f.avx512bw = f.avx512dq = f.avx512vl = f.avx512cd = f.avx512vpopcntdq = false;
++        }
++        return f;
++    }();
+     return kDetected;
+ }
+ 
