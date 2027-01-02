@@ -6,8 +6,6 @@ On one CPU core, finding 95% of the true top 10, it was the fastest of seven eng
 
 The lead depends on the chip. Across eight other kinds of server chip, against SymphonyQG at its authors' own setting, the lead ran from 3.3x down to level on some ARM chips. And if you need 99.8% recall or more, use PAG. Details below.
 
-**[Try it: Wikipedia by meaning](https://vigildev.github.io/sketchwalk/)**. All 224,482 Simple English Wikipedia articles, searched by meaning, inside a web page. No server.
-
 ![Chart](chart.png)
 
 **Finding the top 10**
