@@ -20,6 +20,7 @@ struct Core {                       // many searches at once, or one change at a
     return py::make_tuple(ids, ds); }
   int remove(I ids) { std::unique_lock<std::shared_mutex> g(mu); int c = 0; for (py::ssize_t i = 0; i < ids.size(); i++) { int64_t u = ids.data()[i]; c += u >= 0 && u < int64_t(ix.n) && ix.remove(uint32_t(u)); } return c; }
   size_t compact(int threads) { py::gil_scoped_release r; std::unique_lock<std::shared_mutex> g(mu); return ix.compact(threads); }
+  size_t repair() { py::gil_scoped_release r; std::unique_lock<std::shared_mutex> g(mu); return ix.adopt(); }   // how many vectors no search could reach, now linked in
   void save(const std::string& p) { py::gil_scoped_release r; std::unique_lock<std::shared_mutex> g(mu); ix.save(p); }
   void load(const std::string& p) { py::gil_scoped_release r; std::unique_lock<std::shared_mutex> g(mu); ix.load(p); }
 };
@@ -34,7 +35,7 @@ PYBIND11_MODULE(_core, m) {
 #else
     "portable";
 #endif
-  py::class_<Core>(m, "Core", py::module_local()).def(py::init<>()).def("train", &Core::train).def("add", &Core::add).def("search", &Core::search).def("remove", &Core::remove).def("compact", &Core::compact).def("save", &Core::save).def("load", &Core::load)
+  py::class_<Core>(m, "Core", py::module_local()).def(py::init<>()).def("train", &Core::train).def("add", &Core::add).def("search", &Core::search).def("remove", &Core::remove).def("compact", &Core::compact).def("repair", &Core::repair).def("save", &Core::save).def("load", &Core::load)
     .def_property_readonly("live", [](const Core& c) { return c.ix.live; }).def_property_readonly("slots", [](const Core& c) { return c.ix.n; }).def_property_readonly("dim", [](const Core& c) { return c.ix.d; })
     .def_property_readonly("sketch", [](const Core& c) { return py::make_tuple(c.ix.H, c.ix.bits); }).def_property_readonly("bytes_per_vector", [](const Core& c) { return c.ix.B + c.ix.H + (c.ix.lossless ? 0 : c.ix.dp) + c.ix.R * 4 + 9; });
 }

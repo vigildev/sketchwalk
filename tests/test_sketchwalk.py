@@ -187,6 +187,20 @@ def test_many_results():
     assert (ids // 1000 == np.arange(20)[:, None]).all() and all(len(set(r)) == 100 for r in ids)
 
 
+def test_every_vector_can_be_reached():
+    """Pruning used to leave a few vectors with nothing pointing at them, so no search could return them."""
+    rng = np.random.default_rng(11)
+    centres = rng.standard_normal((40, 48)).astype(np.float32) * 3
+    x = (centres[rng.integers(0, 40, 30000)] + rng.standard_normal((30000, 48)) * rng.uniform(.2, 2, (30000, 1))).astype(np.float32)
+    x *= rng.uniform(.5, 2, (30000, 1)).astype(np.float32)                 # mixed lengths, the hard case
+    for metric in ("l2", "cosine"):
+        ix = sketchwalk.Index(x[:20000], metric=metric)
+        ix.add(x[20000:])
+        assert ix._core.repair() == 0, metric                              # nothing left for a second walk to find
+        ix.delete(np.arange(0, 30000, 7)); ix.compact()
+        assert ix._core.repair() == 0, metric
+
+
 def test_bad_input():
     ix = sketchwalk.Index(cloud(500, 32))
     for f in (lambda: ix.search(np.zeros((2, 31))), lambda: ix.search(np.full((1, 32), np.nan)), lambda: ix.search(np.zeros((1, 32)), k=0), lambda: ix.add(np.zeros((2, 3, 32))),

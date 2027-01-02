@@ -327,6 +327,31 @@ struct Index {
     if (!before) { float best = 1e30f; size_t j = 0; for (uint32_t t = 0; t < std::min<uint32_t>(m, 100000); t++) { float z = spread(o[t]); if (z < best) best = z, j = t; } std::swap(o[0], o[j]); entry = o[0]; i = 1; }
     for (int p = 0; p < passes; p++, i = 0) while (i < m) {
       size_t have = p ? n : before + i, b = std::min<size_t>(m - i, std::max<size_t>(1, std::min<size_t>(have / 2, std::max<size_t>(n / 10, 1000)))); weave(&o[i], int(b), W, T, p + 1 < passes ? first_slack : build_slack); i += b; }
+    unseen += m; if (unseen * 8 >= live || size_t(m) * 20 >= live) adopt();
+  }
+  // Pruning can leave a vector with no link pointing at it, or only links from others that cannot be reached either, and then no
+  // search can ever return it. Walk the graph from the entry point and, for every live vector the walk misses, have its nearest
+  // reachable neighbour point at it, in place of that neighbour's longest link to a vector that others point at too.
+  // Moving a link can now and then cut off something else, so it walks again until a walk misses nothing.
+  // It runs after a build, after compact(), at the end of any add of a twentieth or more, and whenever the index has grown by an eighth. Returns how many vectors were out of reach.
+  size_t unseen = 0;
+  size_t adopt() { size_t lost = adopt_once(); for (int i = 0; i < 8 && lost && adopt_once(); i++) {} return lost; }
+  size_t adopt_once() {
+    unseen = 0; if (!live) return 0; vector<uint32_t> in(n, 0), todo; vector<uint8_t> seen(n, 0); size_t lost = 0;
+    for (uint32_t u = 0; u < n; u++) for (int j = 0; j < R; j++) { uint32_t v = link(u, j); if (v != ~0u) in[v]++; }
+    auto walk = [&](uint32_t s) { todo.assign(1, s); seen[s] = 1; while (!todo.empty()) { uint32_t u = todo.back(); todo.pop_back(); for (int j = 0; j < R; j++) { uint32_t v = link(u, j); if (v != ~0u && !seen[v]) seen[v] = 1, todo.push_back(v); } } };
+    walk(entry);
+    for (int round = 0; round < 4; round++) { size_t left = 0;
+      for (uint32_t v = 0; v < n; v++) { if (seen[v] || dead[v]) continue; if (!round) lost++;
+        int order[256], m = 0; for (int j = 0; j < R; j++) { uint32_t u = link(v, j); if (u != ~0u && seen[u] && !dead[u]) order[m++] = j; }
+        std::sort(order, order + m, [&](int a, int b) { return len.p[size_t(v) * R + a] < len.p[size_t(v) * R + b]; }); bool done = false;
+        for (int i = 0; i < m && !done; i++) { uint32_t u = link(v, order[i]); int best = -1;
+          for (int j = 0; j < R; j++) { uint32_t t = link(u, j); if (t == ~0u) { best = j; break; } if (in[t] >= 2 && (best < 0 || len.p[size_t(u) * R + j] > len.p[size_t(u) * R + best])) best = j; }
+          if (best < 0) continue; uint32_t t = link(u, best); if (t != ~0u) in[t]--;
+          set_slot(u, best, v, len.p[size_t(v) * R + order[i]]); own[u] |= 1ull << best; in[v]++; done = true; }
+        if (done) walk(v); else left++; }
+      if (!left) break; }
+    return lost;
   }
   float spread(uint32_t u) const { const int8_t* c = code(u); float t = 0, st = step_of(u); for (int k = 0; k < d; k++) { float z = c[k] * st + off[k] - mean[k]; t += z * z; } return t; }
 
@@ -344,6 +369,7 @@ struct Index {
     Index* self = this; parallel(n, T, [&](int u, int) { if (nd[u] >= 0) self->set_links(u, nl[u], nd[u]); });
     for (uint32_t u = 0; u < n; u++) if (was[u]) { for (int j = 0; j < R; j++) set_slot(u, j, ~0u, 0); own[u] = 0; spare.push_back(u); }
     if (dead[entry] && live) { float best = 1e30f; for (uint32_t u = 0; u < n; u++) if (!dead[u]) { float z = spread(u); if (z < best) best = z, entry = u; } }
+    adopt();
     return cut;
   }
 
