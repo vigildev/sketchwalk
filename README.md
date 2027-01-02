@@ -85,6 +85,20 @@ Switching only the correction off, and retuning, gives (OpenAI embeddings):
 - A set of 226,766 other OpenAI embeddings, never used while building, gave 2.3x over SymphonyQG at effort 200 and 3.6x over GINGER at the top 10, at 95%.
 - Raw logs are in `bench/results/logs`. Files there named `earlier_*` are from before the final race. Those of the first release are in `bench/first_release_results`.
 
+## Two newer rivals, added 2 January 2027
+
+FAISS 1.16 has a new graph index, PiPNN, and [DEG-QG](https://github.com/Visual-Computing/DynamicExplorationGraph) (deglib 0.3.3) came out in September 2026. Both were raced in a later sitting on a 2.1 GHz Xeon of the same kind, one core, top 10 at 95% recall. Searches a second:
+
+| | Sketchwalk | FAISS PiPNN, best setup found | FAISS setup from the table above, same sitting | DEG-QG |
+|---|---|---|---|---|
+| OpenAI embeddings | **33,849** | 4,506 (7.5x) | 4,200 (8.0x) | about 8,500 (4x) |
+| SIFT1M | **65,472** | 12,640 (5.2x) | 11,807 (5.6x) | not raced |
+
+- PiPNN was built with 32 links on both, plus 20, 48 and 64 on the OpenAI embeddings, with full, 8-bit and 4-bit vectors. 32 links with 8 bits did best.
+- The table above keeps the older, faster FAISS figure from its own sitting, so the lead it claims is the smaller one.
+- With AVX-512 switched off in FAISS, PiPNN was about 1.4 times as fast as the older FAISS setup on SIFT1M and level on the OpenAI embeddings. So on chips without AVX-512 the lead over FAISS is probably smaller than the one below.
+- DEG-QG was tried with 32 links, 4 and 8 bits, in a shorter race than the others.
+
 ## Other chips
 
 The same races were run on twelve of GitHub's hosted test machines, one core, against SymphonyQG at its authors' effort of 200. Going by the tests above, effort 1,000 would take roughly 7% off these leads. Figures are how many times faster Sketchwalk was at 95% recall, OpenAI embeddings then SIFT1M.
@@ -100,7 +114,7 @@ The same races were run on twelve of GitHub's hosted test machines, one core, ag
 | ARM Neoverse V3 | 1.0x, 1.3x | 1.15x, 1.4x |
 | ARM Neoverse N2 | 1.0x, 1.0x | 1.1x, 1.1x |
 
-Over the best FAISS setup the top-10 lead was 3.9x to 8.1x on the Intel and AMD chips and 3.3x to 3.8x on ARM. Glass, PyNNDescent and PAG were not raced there. Intel's SVS would not build on the AMD chips and has no ARM version. The twelfth machine, a third EPYC 7763, ran the version before the no-AVX-512 path was rewritten and lost to SymphonyQG, which is why that path exists.
+Over the best FAISS setup raced there, the top-10 lead was 3.9x to 8.1x on the Intel and AMD chips and 3.3x to 3.8x on ARM. FAISS's newer PiPNN graph (see below), Glass, PyNNDescent and PAG were not raced there. Intel's SVS would not build on the AMD chips and has no ARM version. The twelfth machine, a third EPYC 7763, ran the version before the no-AVX-512 path was rewritten and lost to SymphonyQG, which is why that path exists.
 
 ## What it does not show
 

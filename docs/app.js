@@ -1,14 +1,16 @@
 const $ = (s) => document.querySelector(s), map = $("#map"), cv = $("canvas"), tags = $("#tags"), hits = $("#hits"), input = $("#q"), stat = $("#stat"), bar = $("#bar");
-const EX = ["how do planes stay up", "being unable to recognise faces", "music made by whales", "towns destroyed by volcanoes", "why do we dream", "fear of long words"];
+const EX = ["waking up but unable to move", "the smell after it rains", "being unable to recognise faces", "fear of small spaces", "person who walks in their sleep", "feeling homesick for the past"];
+const vs = $("#vs"); let plain = {}, full = false, fetching = false; fetch("data/words.json").then((r) => r.json()).then((d) => { plain = d; compare(); }).catch(() => {});
 let N = 0, titles = [], XY = null, areas = [], ready = false, asked = 0, last = null, view = { x: .5, y: .5, z: 1 }, over = null;
 
+const from = new URLSearchParams(location.search).get("q"); if (from) input.value = from.slice(0, 300);
 $("#try").append(...EX.map((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => { input.value = t; ask(); }; return b; }));
 
 // ---- engine ----
 const worker = new Worker("worker.js", { type: "module" });
 const nf = new Intl.NumberFormat("en-GB"), ms = (t) => t < 10 ? t.toFixed(1) : Math.round(t);
 const say = (...parts) => stat.replaceChildren(...parts.map((p) => { if (typeof p === "string") return p; const b = document.createElement("b"); b.textContent = p[0]; return b; }));
-function ask() { const q = input.value.trim(); if (!ready) return; if (!q) { hits.replaceChildren(); last = null; glow(null); say("Type anything: a question, a feeling, half a memory."); return; } worker.postMessage({ type: "ask", q, n: ++asked }); }
+function ask() { const q = input.value.trim(); if (!ready) return; if (!q) { hits.replaceChildren(); last = null; glow(null); vs.hidden = true; say("Type anything: a question, a feeling, half a memory."); return; } worker.postMessage({ type: "ask", q, n: ++asked }); }
 let wait; input.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(ask, 60); });
 $("#f").addEventListener("submit", (e) => { e.preventDefault(); ask(); input.blur(); });
 const stop = new Set("a an the of in on at to for and or is are was were be been that this it its by with from who what why how do does you your i we they have has had as not".split(" "));
@@ -17,13 +19,16 @@ worker.onmessage = ({ data: d }) => {
   if (d.type === "load") {
     const need = ["map", "engine", "model", "sketches"], sum = (o) => need.reduce((a, k) => a + (o[k] || 0), 0), a = sum(d.got), b = Math.max(sum(d.total), a);
     if (!ready) { bar.hidden = false; bar.firstElementChild.style.width = 100 * a / b + "%"; say("Downloading the language model and the index: ", [(a / 1e6).toFixed(0) + " of " + (b / 1e6).toFixed(0) + " MB"], ". After that it needs no server."); }
-  } else if (d.type === "map") { titles = d.titles; N = titles.length; setMap(d.points); }
+  } else if (d.type === "plain") { full = true; fetching = false; if (last && d.n === asked) { last.plain = d; } compare(); }
+  else if (d.type === "text-load") { vs.querySelector("button")?.replaceChildren(`Getting the text: ${d.got} of ${d.of}`); }
+  else if (d.type === "text-failed") { fetching = false; compare(); }
+  else if (d.type === "map") { titles = d.titles; N = titles.length; setMap(d.points); }
   else if (d.type === "ready") { ready = true; bar.hidden = true; ask(); }
   else if (d.type === "sharp") { if (last && !last.sharp) ask(); }
   else if (d.type === "error") { if (!d.ready) { bar.hidden = true; say("This did not load: " + d.message + ". Reloading the page usually fixes it."); } }
   else if (d.type === "answer" && d.n === asked) {
     last = d; const qs = new Set(wordsOf(d.q).filter((w) => !stop.has(w)).map(stem));
-    say("Read your words in ", [ms(d.think) + " ms"], ", then compared them with ", [nf.format(N) + " articles in " + ms(d.compare) + " ms"], d.sharp ? "." : ". Finer detail is still downloading.");
+    stat.replaceChildren(); const big = document.createElement("span"); big.className = "ms"; big.textContent = ms(d.compare) + " ms"; const line = document.createElement("span"); line.textContent = `to compare your words with all ${nf.format(N)} articles, on this device. A blink takes over 100 ms.` + (d.sharp ? "" : " Finer detail is still downloading."); stat.append(big, line); compare();
     hits.replaceChildren(...d.hits.map((h) => { const li = document.createElement("li"), a = document.createElement("a"), p = document.createElement("p"); a.textContent = h.title; a.href = "https://simple.wikipedia.org/wiki/" + encodeURIComponent(h.title.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener"; p.textContent = "\u00a0"; li.append(a, p); li.onmouseenter = () => { over = h.id; place(); }; li.onmouseleave = () => { over = null; place(); }; return li; }));
     hits.scrollTop = 0; hits.dataset.words = [...qs].join(" "); glow(d.heat);
   } else if (d.type === "text" && d.n === asked && last) {
@@ -32,6 +37,15 @@ worker.onmessage = ({ data: d }) => {
   }
 };
 worker.onerror = () => { bar.hidden = true; say("Your browser could not start the engine. It needs a version from 2023 or later."); };
+
+// ---- next to ordinary word search ----
+function compare() {
+  if (!last || !titles.length) { vs.hidden = true; return; } const el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; }, known = last.plain?.ids || plain[last.q.toLowerCase()];
+  vs.hidden = false; const col = (name, ids, c) => { const d = el("div", "", c), o = el("ol"); d.append(el("b", name), o); o.append(...(ids.length ? ids.slice(0, 3).map((id) => el("li", titles[id])) : [el("li", "Nothing")])); return d; };
+  const ours = col("By meaning", last.hits.map((h) => h.id), "ours");
+  if (known) { vs.replaceChildren(ours, col("Ordinary word search", known, "theirs")); if (full) vs.append(el("p", "Everything is on your device now. Turn off your wifi and keep searching.")); return; }
+  const d = el("div", "", "theirs"), b = el("button", fetching ? "Getting the text…" : "See what it finds (19 MB)"); b.type = "button"; b.disabled = fetching; b.onclick = () => { fetching = true; b.disabled = true; b.textContent = "Getting the text…"; worker.postMessage({ type: "words", q: last.q, n: asked }); }; d.append(el("b", "Ordinary word search"), full ? el("p", "…") : b); vs.replaceChildren(ours, d);
+}
 
 // ---- map ----
 const gl = cv.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });

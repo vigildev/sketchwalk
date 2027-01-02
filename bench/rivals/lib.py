@@ -1,5 +1,5 @@
 """Opens and builds every engine compared. Names: sw (Sketchwalk), sqBITS_rLINKS_eEFFORT (SymphonyQG), gingALPHA (GINGER), svs_lean_64 and
-svs_lv48_64 (Intel SVS), glass_32_SQ4U and _SQ8U, pynn_sq4_p90 and pynn_sq8_none (PyNNDescent), pag_EFFORT_LINKS_LEVELS (PAG), fa_ivf192, fa_ivf64, fa_hnsw (FAISS).
+svs_lv48_64 (Intel SVS), glass_32_SQ4U and _SQ8U, pynn_sq4_p90 and pynn_sq8_none (PyNNDescent), pag_EFFORT_LINKS_LEVELS (PAG), fa_ivf192, fa_ivf64, fa_hnsw, fp_32_SQ8 and fp_32_Flat (FAISS).
 Add @one to sw or sq... to ask one question at a time."""
 import os,sys
 K=int(__import__('os').environ.get('K','10'))
@@ -44,6 +44,10 @@ def build(ds,e,x):
     elif m:=re.fullmatch(r'pag_(\d+)_(\d+)_(\d+)',e):
         import pag;o=pag.BuildOptions();o.index_path=f;o.metric=pag.Metric.L2;o.max_search_k=100;o.ef_construction,o.target_degree,o.projection_levels=map(int,m.groups())
         i=pag.Index();i.build(np.ascontiguousarray(x),o);t=time.time()-t;i.save()
+    elif m:=re.fullmatch(r'fp_(\d+)_(Flat|SQ8)',e):
+        import faiss;faiss.omp_set_num_threads(4);i=faiss.index_factory(x.shape[1],f'PiPNN{m[1]},{m[2]}');i.pipnn.reservoir_size=max(i.pipnn.reservoir_size,i.pipnn.R)
+        if not i.is_trained:i.train(x[:100000])
+        i.add(np.ascontiguousarray(x));t=time.time()-t;faiss.write_index(i,f)
     elif e[:3]=='fa_':
         import faiss;faiss.omp_set_num_threads(4);n={'fa_hnsw':'HNSW32,Flat','fa_ivf192':'IVF1024,PQ192x4fs,RFlat','fa_ivf192b':'IVF1024,PQ192x4fs,RFlat','fa_ivf64':'IVF1024,PQ64x4fs,RFlat','fa_ivf240':'IVF2048,PQ240x4fs,RFlat'}[e]
         i=faiss.index_factory(x.shape[1],n)
@@ -85,6 +89,9 @@ def load(ds,e,x):
         if isinstance(o,tuple): h=g;g=lambda q,p:h(q,p)[0]
         W=[w for w in geo(10,1.25,24) if w>=K];return g,[[(ep,w) for w in W] for ep in (0.,.05,.1,.2)]
     import faiss;faiss.omp_set_num_threads(1);i=faiss.read_index(f)
+    if e[:3]=='fp_':
+        def g(q,p): i.pipnn.search_L=p;return i.search(q,K)[1]
+        return g,[[v for v in EF if v>=K]]
     if 'hnsw' in e:
         def g(q,p): i.hnsw.efSearch=p;return i.search(q,K)[1]
         return g,[[v for v in EF if v>=K]]
